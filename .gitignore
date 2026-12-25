@@ -1,0 +1,11 @@
+.DS_Store
+/.build/
+/喵光标.app/
+
+# Installers are distributed via GitHub Releases.
+/MiaoCursor-*-Windows-x64-Setup.exe
+/MiaoCursor-*-macOS-arm64.zip
+.env
+.env.*
+__pycache__/
+*.pyc

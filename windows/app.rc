@@ -1,0 +1,47 @@
+#pragma code_page(65001)
+#include <windows.h>
+1 RT_MANIFEST "windows/app.manifest"
+101 ICON ".build/win/MiaoCursor.ico"
+102 WAVE "Resources/meow.wav"
+103 RCDATA "Resources/Credits.txt"
+1 VERSIONINFO
+FILEVERSION 1,4,4,0
+PRODUCTVERSION 1,4,4,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080404B0"
+    BEGIN
+      VALUE "FileDescription", "喵光标"
+      VALUE "FileVersion", "1.4.4"
+      VALUE "InternalName", "MiaoCursor"
+      VALUE "OriginalFilename", "MiaoCursor.exe"
+      VALUE "ProductName", "喵光标"
+      VALUE "ProductVersion", "1.4.4"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x804, 1200
+  END
+END
+
+201 DIALOGEX 0, 0, 231, 123
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "新猫咪"
+FONT 9, "Microsoft YaHei UI"
+BEGIN
+    LTEXT "名字", -1, 13, 15, 39, 14
+    EDITTEXT 210, 55, 12, 162, 16, ES_AUTOHSCROLL
+    LTEXT "花纹", -1, 13, 42, 39, 14
+    COMBOBOX 211, 55, 38, 162, 84, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT "毛色", -1, 13, 68, 39, 14
+    PUSHBUTTON "选择颜色", 212, 55, 63, 93, 19
+    CONTROL "", 213, "Static", SS_OWNERDRAW, 157, 65, 60, 15
+    DEFPUSHBUTTON "保存并使用", IDOK, 79, 93, 80, 21
+    PUSHBUTTON "取消", IDCANCEL, 165, 93, 52, 21
+END

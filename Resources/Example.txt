@@ -1,0 +1,5 @@
+{
+  "id":"socks", "name":"白袜", "breed":"奶牛猫", "coat":"31313F",
+  "shadow":"20202C", "mark":"F6F6F6", "eyes":"A4DEBC", "nose":"ED9293",
+  "pattern":"tuxedo", "ear":"905D63", "background":"DDD5F5"
+}

@@ -1,0 +1,12 @@
+喵光标 / MiaoCursor
+
+桌面光标与猫咪矢量图为本项目绘制。
+交互灵感来自 Bitan Paul 的 Cat cursor
+https://cat-cursor-xi.vercel.app/
+
+猫叫录音  Meow.ogg, “My cat Silas meowing” by Dan Crosby (Dcrosby), 2006
+https://commons.wikimedia.org/wiki/File:Meow.ogg
+录音授权  Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+本应用内的 meow.wav 经高通滤波、首尾淡化及单声道 24 kHz PCM 格式转换。
+处理后的这份录音沿用 CC BY-SA 3.0。作者未参与或背书本应用。

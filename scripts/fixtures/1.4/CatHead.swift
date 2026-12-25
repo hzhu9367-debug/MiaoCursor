@@ -1,0 +1,94 @@
+import CoreGraphics
+import Foundation
+
+/// Model each side from the crown to the chin. On turning, the far
+/// temple slides under the brow, the muzzle projects and the jaw follows.
+struct CatHead {
+    struct Ear {
+        let tip: CGPoint
+        let inside: CGPath
+        let visibility: Double
+    }
+    struct Eye {
+        let x, y, scale: Double
+    }
+    let silhouette: CGPath
+    let ears: [Ear]
+    let eyes: [Eye]
+    let noseX, noseY, profile, visibility: Double
+
+    init(_ p: CatPose, _ stride: Stride, run: Double, sway: Double) {
+        let yaw = sin(p.face), depth = cos(p.face), t = p.time
+        let turn = yaw*yaw
+        let side = turn*smooth(-0.62,0.0,depth)
+        profile = side
+        visibility = smooth(-0.34,0.04,depth)
+        noseX = yaw*(14.55 + 7.22*smooth(0.17,0.82,turn))
+        noseY = 7.8 - 3.55*side + 1.0*p.look.y
+        let crown = CGPoint(x:-1.75*yaw,y:-16.2+1.2*run)
+        let chin = CGPoint(x:8.4*yaw,y:19.7-1.1*turn+0.8*p.sleep)
+        var halves = [[CGPoint]](), auricles = [Ear](), orbits = [Eye]()
+        for s in [-1.0,1.0] {
+            let u = s*yaw
+            let far = smooth(-0.15,1,u)
+            let near = smooth(0.0,1,-u)
+            let forward = side*far
+            func pt(_ x:Double, _ y:Double) -> CGPoint { CGPoint(x:s*x,y:y) }
+
+            // An ear pivots at the base. Keeping the inner triangle in
+            // that same frame prevents it sliding off during a flick.
+            let beat = t*2.1 + (s < 0 ? 0.7 : 3.7)
+            let flick = pow(max(0,cos(beat)),14)*sin(t*23+2*s)*(1-p.sleep)*(1-run)
+            let tipX = 17.9-8.0*far-3.7*near-1.8*u*run + 1.55*flick+1.1*p.sleep
+            let tipY = -26.4+1.85*far+0.4*near+(2.75-1.76*far)*run+2.3*p.sleep+0.67*stride.ear
+                + 0.5*sin(t*2.4+s) + 1.5*flick + 1.1*s*sway
+            let inner = 7.0-5.35*far-2.7*near
+            let rim = 20.9-6.2*far+0.45*near
+            let rootY = -8.4-4.25*far
+            let innerY = -15.25+1.1*run
+            let temple = 22.4-3.75*far-0.75*near
+            let cheek = 24.2-0.4*far-1.55*near
+            // Cubic controls stay attached to their anatomical landmarks.
+            // The short, rounded bridge only shows in three-quarter/profile.
+            halves.append([
+                crown, CGPoint(x:crown.x+s*2.8,y:crown.y),pt(inner-2,innerY-0.6),pt(inner,innerY),
+                pt(inner+2.1,innerY-2.1),pt(tipX-3.7,tipY+0.5),pt(tipX-1,tipY),
+                pt(tipX+0.8,tipY-0.42),pt(tipX+1.45,tipY+0.5),pt(tipX+1.91,tipY+2.35),
+                pt(tipX+2.8+0.8*far,tipY+5.6),pt(rim+0.33-2.8*far,rootY-3.8),pt(rim,rootY),
+                pt(rim+1.4+1.15*far,rootY+2.2),pt(temple-0.45,-3.7),pt(temple,-1.25),
+                pt(temple+0.42,1.15),pt(cheek-0.2-0.3*forward,3.5-1.55*forward),pt(cheek,6.45-1.0*forward),
+                pt(cheek+0.32,11.35-1.25*forward),pt(20.45+1.7*forward,15.33-0.6*forward),pt(14.25+3*forward,17.25-0.5*forward),
+                pt(10.45+4*forward,18.46-0.5*forward),CGPoint(x:chin.x+s*(5.4-2.1*forward),y:chin.y),chin
+            ])
+            let inset = CGMutablePath()
+            inset.move(to:pt(tipX-0.9,tipY+5.4))
+            inset.addQuadCurve(to:pt(rim-2.1,rootY-0.12),control:pt(tipX+1.45,tipY+7))
+            inset.addQuadCurve(to:pt(inner+2.7,innerY+1.9),control:pt(rim-6,rootY-3.5))
+            inset.addQuadCurve(to:pt(tipX-0.9,tipY+5.4),control:pt(tipX-3.6,tipY+6.7))
+            auricles.append(Ear(tip:pt(tipX,tipY),inside:inset,visibility:smooth(0.0,0.66,depth-0.79*u)))
+
+            // The eye recedes behind the bridge at a turn. Foreshorten it
+            // in its own plane rather than fading a full eye into the fur.
+            let az = p.face + s*0.5
+            let facing = cos(az)
+            let projection = smooth(0.065+0.045*far,0.46+0.16*far,facing)
+            let radius = 20.9 - 7.15*near*side - (4.85-1.45*turn)*far
+            let offset = 1.68*smooth(0.15,0.58,-u)*(1-smooth(0.61,1,-u))
+            let eyeX = (radius+1.95*smooth(0.42,0.84,u))*sin(az)+s*offset
+            let eyeY = 2.16+1.45*p.look.y+1.29*u+1.2*p.sleep
+            let width = projection*(0.65+0.35*smooth(0.05,0.85,facing))
+            orbits.append(Eye(x:eyeX,y:eyeY,scale:width))
+        }
+        let outline = CGMutablePath()
+        outline.move(to:crown)
+        for section in [halves[0],Array(halves[1].reversed())] {
+            for i in Swift.stride(from:1,to:section.count,by:3) {
+                outline.addCurve(to:section[i+2],control1:section[i],control2:section[i+1])
+            }
+        }
+        outline.closeSubpath()
+        silhouette = outline
+        ears = auricles
+        eyes = orbits
+    }
+}
